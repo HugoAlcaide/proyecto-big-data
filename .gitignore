@@ -1,0 +1,24 @@
+# Jupyter / Python
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Power BI: ficheros temporales y de bloqueo (el .pbix final SÍ se versiona en powerbi/)
+*.pbix.bak
+powerbi/*.tmp
+~$*
+
+# Secretos y credenciales (tokens, cadenas de conexión)
+.env
+*.env
+*.pem
+*credentials*.json
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
