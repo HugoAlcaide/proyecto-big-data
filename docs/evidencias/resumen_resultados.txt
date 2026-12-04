@@ -1,0 +1,51 @@
+========================================================================
+IBERIAN CLOUD LOGISTICS - RESUMEN DE RESULTADOS (Medallion en Microsoft Fabric)
+Generado: 2026-12-04 21:17 | Spark 4.1.1.5.5.20261008.1 | defaultParallelism = 8
+========================================================================
+
+[1] CALIDAD DE DATOS: BRONZE vs SILVER
+Métrica                                           Bronze      Silver
+Clientes (filas)                                     167         134
+  customer_id nulo                                     5           0
+  edad fuera de [18,100]                              18           0
+  email sin @ (Silver: email NULL)                    12           7
+  duplicados customer_id                              12           0
+  variantes de segment                                 7           3
+Pedidos (filas)                                      853         609
+  customer_id nulo                                    52           0
+  quantity <= 0                                       53           0
+  unit_price <= 0                                     42           0
+  actual_delivery_days nulo                           26           0
+  duplicados order_id                                 53           0
+  pedidos huérfanos (cliente inexistente)             52           0
+  delivery_status distintos                            5           4
+
+[2] PREGUNTA 1 - Top 5 Ciudad + Categoría por facturación
+  1. Bilbao + Moda: facturación 33.259,08 € | 22 pedidos | ticket medio 1.511,78 €
+  2. Zaragoza + Electrónica: facturación 33.002,19 € | 18 pedidos | ticket medio 1.833,46 €
+  3. Barcelona + Electrónica: facturación 32.312,99 € | 17 pedidos | ticket medio 1.900,76 €
+  4. Bilbao + Alimentación: facturación 31.508,37 € | 19 pedidos | ticket medio 1.658,34 €
+  5. Bilbao + Deportes: facturación 27.769,53 € | 20 pedidos | ticket medio 1.388,48 €
+
+[3] PREGUNTA 2 - SLA On-Time por carrier (sólo DELIVERED, peor primero)
+  - TransNorte     SLA on-time  57.32 % | retraso medio +0.93 días | 82 envíos
+  - RápidoSur      SLA on-time  62.90 % | retraso medio +0.39 días | 62 envíos
+  - EcoLogix       SLA on-time  64.29 % | retraso medio +0.84 días | 56 envíos
+  - ExpressIberia  SLA on-time  66.10 % | retraso medio +0.68 días | 59 envíos
+  => Peor operador: TransNorte (57.32 % on-time, retraso medio +0.93 días)
+
+[4] PREGUNTA 3 - Clientes y LTV por rfm_tier
+  - Champion             24 clientes | LTV 226.608,17 € (35.55 % del total)
+  - Loyal High-Value     29 clientes | LTV 192.999,12 € (30.28 % del total)
+  - Regular              41 clientes | LTV 110.284,84 € (17.30 % del total)
+  - At Risk / Churn      35 clientes | LTV 107.494,77 € (16.86 % del total)
+
+[5] PREGUNTA 4 - % de registros descartados de Bronze a Silver
+  - Pedidos : 853 -> 609 | descartados 244 (28.60 %)
+  - Clientes: 167 -> 134 | descartados 33 (19.76 %)
+
+[6] TAMAÑO DE LAS TABLAS GOLD
+  - gold_dm_sales_performance      361 filas | 1 fichero(s) Parquet tras OPTIMIZE
+  - gold_dm_logistics_sla          110 filas | 1 fichero(s) Parquet tras OPTIMIZE
+  - gold_dm_customer_360_rfm       129 filas | 1 fichero(s) Parquet tras OPTIMIZE
+========================================================================

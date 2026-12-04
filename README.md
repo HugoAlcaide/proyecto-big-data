@@ -1,7 +1,8 @@
 # Iberian Cloud Logistics — Arquitectura Medallion Polyglot en Microsoft Fabric
 
 Proyecto Final de Big Data · **Caso Práctico Medallion Polyglot (PySpark + Scala `Dataset[T]`)**
-**Autor/a:** _[Tu nombre completo]_ · **Máster:** _[Nombre del máster]_ · **Fecha de entrega:** _[dd/mm/aaaa]_
+
+**Autor:** Hugo Alcaide Martínez · **Máster:** Máster en Big Data e Inteligencia Artificial · **Fecha de entrega:** _[dd/mm/aaaa]_
 
 Pipeline de extremo a extremo **Bronze → Silver → Gold** sobre **Delta Lake** que ingiere JSON con problemas de calidad, los limpia con **Scala fuertemente tipado**, construye **3 datamarts** con **PySpark**, responde a 4 preguntas de negocio con **Spark SQL** y los sirve a **Power BI**.
 
@@ -32,7 +33,7 @@ flowchart LR
     B -->|"Scala Dataset[T]<br/>SilverRules + joinWith"| C["SILVER (Delta)<br/>silver_customers<br/>silver_orders_shipments"]
     C -->|PySpark agregaciones| D["GOLD (Delta)<br/>gold_dm_sales_performance<br/>gold_dm_logistics_sla<br/>gold_dm_customer_360_rfm"]
     D -->|Spark SQL + OPTIMIZE ZORDER| E["4 preguntas de negocio"]
-    D -->|SQL Analytics Endpoint| F["Power BI Desktop<br/>Dashboard de 3 páginas"]
+    D -->|Modelo semántico Direct Lake| F["Power BI<br/>Dashboard de 3 páginas"]
 ```
 
 | Capa | Lenguaje | Tablas | Qué hace |
@@ -103,38 +104,45 @@ Métricas derivadas: `gross_amount = quantity × unit_price`, `total_order_value
 
 ## 6. Resultados
 
-> ⏳ **PENDIENTE DE EJECUCIÓN:** rellena estas tablas con la salida de la celda final del notebook (*RESUMEN DE RESULTADOS*) o con `Files/evidencias/resumen_resultados.txt`.
+> Valores tomados de la celda final del notebook (*RESUMEN DE RESULTADOS*), guardada en [`docs/evidencias/resumen_resultados.txt`](docs/evidencias/resumen_resultados.txt). Ejecución del 04/12/2026.
 
 ### 6.1 Entorno de ejecución
 
 | Parámetro | Valor |
 |---|---|
-| Runtime de Fabric / versión de Spark | ⏳ |
-| `sc.defaultParallelism` | ⏳ |
-| `spark.sql.shuffle.partitions` | ⏳ |
-| Nº de executors / hosts distintos en `df_executors` | ⏳ |
+| Runtime de Fabric / versión de Spark | Runtime 2.0 · Spark 4.1 (`4.1.1.5.5.20261008.1`) · Delta 4.2 |
+| `sc.defaultParallelism` | 8 cores totales en executors |
+| `spark.sql.shuffle.partitions` | 200 |
+| Nº de executors / hosts distintos en `df_executors` | Spark UI: driver + 2 executors de 8 cores en 2 VMs distintas (`vm-46c52753`, `vm-68f91104`; el executor 1 figura como *Dead* a las 22:04 y lo sustituye el executor 2). El test del Paso 0.2 repartió sus 8 particiones (1.250 registros cada una) en 1 host: `vm-46c52753` |
 
-<!-- PENDIENTE: descomentar cuando exista la captura
 ![Spark UI - Executors](docs/evidencias/01_spark_ui_executors.png)
--->
-⏳ _Captura pendiente: `docs/evidencias/01_spark_ui_executors.png`_
+
+![Paso 0.2 - paralelismo](docs/evidencias/02_paso02_paralelismo.png)
 
 ### 6.2 Calidad de datos: Bronze vs Silver
 
 | Métrica | Bronze | Silver |
 |---|---:|---:|
-| Clientes (filas) | ⏳ | ⏳ |
-| customer_id nulo | ⏳ | ⏳ |
-| Edad fuera de [18, 100] | ⏳ | ⏳ |
-| Email sin `@` | ⏳ | ⏳ |
-| Duplicados customer_id | ⏳ | ⏳ |
-| Pedidos (filas) | ⏳ | ⏳ |
-| customer_id nulo (pedidos) | ⏳ | ⏳ |
-| quantity ≤ 0 | ⏳ | ⏳ |
-| unit_price ≤ 0 | ⏳ | ⏳ |
-| actual_delivery_days nulo | ⏳ | ⏳ |
-| Duplicados order_id | ⏳ | ⏳ |
-| Pedidos huérfanos | ⏳ | ⏳ |
+| Clientes (filas) | 167 | 134 |
+| customer_id nulo | 5 | 0 |
+| Edad fuera de [18, 100] | 18 | 0 |
+| Email sin `@` | 12 | 7 (email a NULL) |
+| Duplicados customer_id | 12 | 0 |
+| Pedidos (filas) | 853 | 609 |
+| customer_id nulo (pedidos) | 52 | 0 |
+| quantity ≤ 0 | 53 | 0 |
+| unit_price ≤ 0 | 42 | 0 |
+| actual_delivery_days nulo | 26 | 0 |
+| Duplicados order_id | 53 | 0 |
+| Pedidos huérfanos | 52 | 0 |
+
+Variantes de `segment`: 7 en Bronze → 3 en Silver (`VIP`, `ESTANDAR`, `BASICO`); valores de `delivery_status`: 5 → 4.
+
+![Auditoría Bronze](docs/evidencias/05_auditoria_bronze.png)
+
+![Embudo Bronze → Silver (Scala)](docs/evidencias/06_embudo_silver_scala.png)
+
+![Datamarts Gold](docs/evidencias/06b_gold_datamarts.png)
 
 ### 6.3 Preguntas de negocio
 
@@ -142,54 +150,75 @@ Métricas derivadas: `gross_amount = quantity × unit_price`, `total_order_value
 
 | # | Ciudad | Categoría | Facturación | Pedidos | Ticket medio |
 |---|---|---|---:|---:|---:|
-| 1 | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ |
-| 2 | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ |
-| 3 | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ |
-| 4 | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ |
-| 5 | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ |
+| 1 | Bilbao | Moda | 33.259,08 € | 22 | 1.511,78 € |
+| 2 | Zaragoza | Electrónica | 33.002,19 € | 18 | 1.833,46 € |
+| 3 | Barcelona | Electrónica | 32.312,99 € | 17 | 1.900,76 € |
+| 4 | Bilbao | Alimentación | 31.508,37 € | 19 | 1.658,34 € |
+| 5 | Bilbao | Deportes | 27.769,53 € | 20 | 1.388,48 € |
+
+![P1](docs/evidencias/09a_preguntas_sql.png)
 
 **P2. Carrier con peor % SLA On-Time (envíos DELIVERED)**
 
 | Carrier | Envíos | % On-Time | Retraso medio (días) |
 |---|---:|---:|---:|
-| ⏳ | ⏳ | ⏳ | ⏳ |
+| **TransNorte** | 82 | **57,32 %** | +0,93 |
+| RápidoSur | 62 | 62,90 % | +0,39 |
+| EcoLogix | 56 | 64,29 % | +0,84 |
+| ExpressIberia | 59 | 66,10 % | +0,68 |
 
-Conclusión: ⏳
+Conclusión: **TransNorte** es el peor operador (57,32 % on-time y el mayor retraso medio, +0,93 días), además del que más envíos entregados mueve (82). Ningún carrier llega al 70 % de cumplimiento.
+
+![P2](docs/evidencias/09b_preguntas_sql.png)
 
 **P3. Clientes y LTV por `rfm_tier`**
 
 | rfm_tier | Clientes | LTV acumulado | % del LTV |
 |---|---:|---:|---:|
-| Champion | ⏳ | ⏳ | ⏳ |
-| Loyal High-Value | ⏳ | ⏳ | ⏳ |
-| Regular | ⏳ | ⏳ | ⏳ |
-| At Risk / Churn | ⏳ | ⏳ | ⏳ |
+| Champion | 24 | 226.608,17 € | 35,55 % |
+| Loyal High-Value | 29 | 192.999,12 € | 30,28 % |
+| Regular | 41 | 110.284,84 € | 17,30 % |
+| At Risk / Churn | 35 | 107.494,77 € | 16,86 % |
+
+![P3](docs/evidencias/09c_preguntas_sql.png)
 
 **P4. % de registros descartados de Bronze a Silver**
 
 | Entidad | Bronze | Silver | Descartados | % |
 |---|---:|---:|---:|---:|
-| Pedidos | ⏳ | ⏳ | ⏳ | ⏳ |
-| Clientes | ⏳ | ⏳ | ⏳ | ⏳ |
+| Pedidos | 853 | 609 | 244 | 28,60 % |
+| Clientes | 167 | 134 | 33 | 19,76 % |
+
+![P4](docs/evidencias/09d_preguntas_sql.png)
+
+**Optimización Delta:** las 3 tablas Gold (361, 110 y 129 filas) quedan en 1 fichero Parquet cada una tras `OPTIMIZE ... ZORDER BY`.
+
+![OPTIMIZE + DESCRIBE HISTORY](docs/evidencias/09e_optimize_zorder.png)
+
+![Resumen final](docs/evidencias/09f_resumen_final.png)
 
 ### 6.4 Dashboard Power BI
 
 | Página | Captura |
 |---|---|
-| Comercial / Ventas | ⏳ `docs/evidencias/10_pbi_ventas.png` <!-- ![](docs/evidencias/10_pbi_ventas.png) --> |
-| Operaciones / SLA | ⏳ `docs/evidencias/11_pbi_sla.png` <!-- ![](docs/evidencias/11_pbi_sla.png) --> |
-| Fidelización / RFM | ⏳ `docs/evidencias/12_pbi_rfm.png` <!-- ![](docs/evidencias/12_pbi_rfm.png) --> |
+| 1. Comercial / Ventas | ![](docs/evidencias/10_pbi_ventas.png) |
+| 2. Operaciones / SLA | ![](docs/evidencias/11_pbi_sla.png) |
+| 3. Fidelización / RFM | ![](docs/evidencias/12_pbi_rfm.png) |
+
+Informe `Dashboard_Iberian_Logistics` creado en Power BI (servicio de Fabric) sobre el modelo semántico **Direct Lake** `sm_iberian_logistics_gold`, que solo incluye las 3 tablas Gold (`gold_dm_sales_performance`, `gold_dm_logistics_sla`, `gold_dm_customer_360_rfm`) y medidas DAX propias (Facturación, Pedidos, Ticket Medio, Envíos, % SLA On-Time ponderado, Retraso Medio, Coste Medio Envío, Clientes, LTV Total, Recencia Media…).
+
+> Al estar el modelo en modo Direct Lake, Fabric no permite descargar el `.pbix` con datos: `powerbi/Dashboard_Iberian_Logistics.pbix` es la copia con **conexión dinámica** al modelo semántico (requiere acceso al área de trabajo). Para consulta offline se incluye la exportación `powerbi/Dashboard_Iberian_Logistics.pdf`.
 
 ---
 
 ## 7. Entregables
 
 - [x] Notebook completo: `notebooks/Iberian_Logistics_Medallion_Fabric.ipynb`
-- [ ] Notebook **ejecutado** exportado desde Fabric (con salidas) → sustituir el de `notebooks/`
-- [ ] Capturas de evidencia en `docs/evidencias/`
-- [ ] Dashboard Power BI: `powerbi/Iberian_Logistics_Dashboard.pbix`
+- [x] Notebook **ejecutado** exportado desde Fabric (con salidas) en `notebooks/`
+- [x] Capturas de evidencia en `docs/evidencias/`
+- [x] Dashboard Power BI: `powerbi/Dashboard_Iberian_Logistics.pbix` (conexión dinámica) + `powerbi/Dashboard_Iberian_Logistics.pdf`
 - [ ] Informe Ejecutivo (PDF)
 
 ## 8. Stack
 
-Microsoft Fabric (Lakehouse, Spark Runtime 1.3 · Spark 3.5 · Scala 2.12 · Delta Lake) · PySpark · Scala Datasets · Spark SQL · Power BI Desktop
+Microsoft Fabric (Lakehouse, Runtime 2.0 · Spark 4.1 · Scala 2.13 · Delta Lake 4.2) · PySpark · Scala Datasets · Spark SQL · Power BI (modelo semántico Direct Lake)
