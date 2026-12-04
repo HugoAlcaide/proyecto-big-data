@@ -4,13 +4,13 @@ Proyecto Final de Big Data · **Caso Práctico Medallion Polyglot (PySpark + Sca
 
 **Autor:** Hugo Alcaide Martínez · **Máster:** Máster en Big Data e IA · **Fecha de entrega:** 04/12/2026
 
-Pipeline de extremo a extremo **Bronze → Silver → Gold** sobre **Delta Lake** que ingiere JSON con problemas de calidad, los limpia con **Scala fuertemente tipado**, construye **3 datamarts** con **PySpark**, responde a 4 preguntas de negocio con **Spark SQL** y los sirve a **Power BI**.
+Pipeline Bronze → Silver → Gold sobre Delta Lake: se cargan dos JSON con errores de calidad, se limpian en Scala, se construyen 3 datamarts con PySpark, se responden 4 preguntas de negocio con Spark SQL y los resultados se visualizan en Power BI.
 
 ---
 
 ## 1. Por qué Microsoft Fabric y no Azure Databricks
 
-El enunciado original pide un clúster de Azure Databricks de **1 Driver + 2 Workers**. La suscripción *Azure for Students* tiene una cuota de **4 vCPU**, que no basta para 3 máquinas virtuales. Por eso el proyecto se ejecuta en un **Lakehouse de Microsoft Fabric (Trial)**, que ofrece Spark distribuido gestionado (Driver + Executors) sobre Delta Lake sin consumir esa cuota.
+El enunciado pide un clúster de Azure Databricks de 1 Driver + 2 Workers, pero la suscripción *Azure for Students* tiene una cuota de 4 vCPU y no llega para 3 máquinas. Por eso lo he hecho en un Lakehouse de Microsoft Fabric (Trial), que tiene Spark distribuido (Driver + Executors) sobre Delta Lake y no gasta esa cuota.
 
 | Databricks (enunciado) | Microsoft Fabric (este repositorio) |
 |---|---|
@@ -50,8 +50,8 @@ flowchart LR
 ```
 .
 ├── notebooks/
-│   └── Iberian_Logistics_Medallion_Fabric.ipynb   # Notebook completo listo para importar en Fabric
-├── powerbi/                                       # Aquí va el .pbix del dashboard
+│   └── Iberian_Logistics_Medallion_Fabric.ipynb   # Notebook exportado de Fabric (con salidas)
+├── powerbi/                                       # Dashboard (.pbix con conexión dinámica + PDF)
 ├── docs/
 │   ├── guia_powerbi_y_capturas.md                 # Checklist de capturas y diseño del dashboard
 │   └── evidencias/                                # Capturas de Fabric, Spark UI y Power BI
@@ -70,7 +70,7 @@ flowchart LR
 5. **Ejecutar:** *Run all*. La primera celda arranca la sesión Spark (≈ 1–3 min). Al acabar, la última celda imprime el resumen y lo guarda en `Files/evidencias/resumen_resultados.txt`.
 6. **Power BI:** sigue [docs/guia_powerbi_y_capturas.md](docs/guia_powerbi_y_capturas.md).
 
-> El notebook es **idempotente**: el Paso 0.1 borra la Landing Zone y las 7 tablas, así que se puede relanzar entero sin errores.
+> El Paso 0.1 borra la Landing Zone y las 7 tablas, así que el notebook se puede volver a lanzar entero sin errores.
 
 **Opcional, para forzar la topología "1 Driver + 2 Workers":** en *Workspace settings → Data Engineering/Science → Spark settings* crea un pool personalizado con nodos *Small/Medium*, autoescalado de 1 a 3 nodos y asignación dinámica de executors desactivada (2 executors), y selecciónalo como pool por defecto del workspace antes de ejecutar.
 
@@ -167,7 +167,7 @@ Variantes de `segment`: 7 en Bronze → 3 en Silver (`VIP`, `ESTANDAR`, `BASICO`
 | EcoLogix | 56 | 64,29 % | +0,84 |
 | ExpressIberia | 59 | 66,10 % | +0,68 |
 
-Conclusión: **TransNorte** es el peor operador (57,32 % on-time y el mayor retraso medio, +0,93 días), además del que más envíos entregados mueve (82). Ningún carrier llega al 70 % de cumplimiento.
+TransNorte es el peor (57,32 % on-time y el mayor retraso medio, +0,93 días) y además es el que más envíos entregados tiene (82). Ningún carrier llega al 70 %.
 
 ![P2](docs/evidencias/09b_preguntas_sql.png)
 
@@ -205,16 +205,16 @@ Conclusión: **TransNorte** es el peor operador (57,32 % on-time y el mayor retr
 | 2. Operaciones / SLA | ![](docs/evidencias/11_pbi_sla.png) |
 | 3. Fidelización / RFM | ![](docs/evidencias/12_pbi_rfm.png) |
 
-Informe `Dashboard_Iberian_Logistics` creado en Power BI (servicio de Fabric) sobre el modelo semántico **Direct Lake** `sm_iberian_logistics_gold`, que solo incluye las 3 tablas Gold (`gold_dm_sales_performance`, `gold_dm_logistics_sla`, `gold_dm_customer_360_rfm`) y medidas DAX propias (Facturación, Pedidos, Ticket Medio, Envíos, % SLA On-Time ponderado, Retraso Medio, Coste Medio Envío, Clientes, LTV Total, Recencia Media…).
+El informe `Dashboard_Iberian_Logistics` está hecho en Power BI (dentro de Fabric) sobre el modelo semántico Direct Lake `sm_iberian_logistics_gold`, con solo las 3 tablas Gold (`gold_dm_sales_performance`, `gold_dm_logistics_sla`, `gold_dm_customer_360_rfm`) y algunas medidas DAX (Facturación, Pedidos, Ticket Medio, Envíos, % SLA On-Time ponderado, Retraso Medio, Coste Medio Envío, Clientes, LTV Total, Recencia Media…).
 
-> Al estar el modelo en modo Direct Lake, Fabric no permite descargar el `.pbix` con datos: `powerbi/Dashboard_Iberian_Logistics.pbix` es la copia con **conexión dinámica** al modelo semántico (requiere acceso al área de trabajo). Para consulta offline se incluye la exportación `powerbi/Dashboard_Iberian_Logistics.pdf`.
+> Con el modelo en Direct Lake, Fabric no deja descargar el `.pbix` con los datos. `powerbi/Dashboard_Iberian_Logistics.pbix` es la versión con conexión dinámica al modelo (hace falta acceso al área de trabajo), así que también está exportado a PDF en `powerbi/Dashboard_Iberian_Logistics.pdf`.
 
 ---
 
 ## 7. Entregables
 
-- [x] Notebook completo: `notebooks/Iberian_Logistics_Medallion_Fabric.ipynb`
-- [x] Notebook **ejecutado** exportado desde Fabric (con salidas) en `notebooks/`
+- [x] Notebook: `notebooks/Iberian_Logistics_Medallion_Fabric.ipynb`
+- [x] Notebook ejecutado y exportado desde Fabric (con salidas)
 - [x] Capturas de evidencia en `docs/evidencias/`
 - [x] Dashboard Power BI: `powerbi/Dashboard_Iberian_Logistics.pbix` (conexión dinámica) + `powerbi/Dashboard_Iberian_Logistics.pdf`
 - [x] Informe Ejecutivo (PDF): [`docs/Informe_Ejecutivo_Iberian_Logistics.pdf`](docs/Informe_Ejecutivo_Iberian_Logistics.pdf)
