@@ -2,7 +2,7 @@
 
 Proyecto Final de Big Data · **Caso Práctico Medallion Polyglot (PySpark + Scala `Dataset[T]`)**
 
-**Autor:** Hugo Alcaide Martínez · **Máster:** Máster en Big Data e Inteligencia Artificial · **Fecha de entrega:** _[dd/mm/aaaa]_
+**Autor:** Hugo Alcaide Martínez · **Máster:** Máster en Big Data e IA · **Fecha de entrega:** 04/12/2026
 
 Pipeline de extremo a extremo **Bronze → Silver → Gold** sobre **Delta Lake** que ingiere JSON con problemas de calidad, los limpia con **Scala fuertemente tipado**, construye **3 datamarts** con **PySpark**, responde a 4 preguntas de negocio con **Spark SQL** y los sirve a **Power BI**.
 
@@ -217,7 +217,7 @@ Informe `Dashboard_Iberian_Logistics` creado en Power BI (servicio de Fabric) so
 - [x] Notebook **ejecutado** exportado desde Fabric (con salidas) en `notebooks/`
 - [x] Capturas de evidencia en `docs/evidencias/`
 - [x] Dashboard Power BI: `powerbi/Dashboard_Iberian_Logistics.pbix` (conexión dinámica) + `powerbi/Dashboard_Iberian_Logistics.pdf`
-- [ ] Informe Ejecutivo (PDF)
+- [x] Informe Ejecutivo (PDF): [`docs/Informe_Ejecutivo_Iberian_Logistics.pdf`](docs/Informe_Ejecutivo_Iberian_Logistics.pdf)
 
 ## 8. Stack
 
